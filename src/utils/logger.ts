@@ -41,7 +41,7 @@ export class Logger {
     this.summary(msg);
   }
 
-  curl(method: string, url: string, headers: Record<string, string>, body?: any): void {
+  curl(method: string, url: string, headers: Record<string, string>, body?: Record<string, unknown>): void {
     if (!this.logCurl) return;
     let cmd = `curl --request ${method} \\\n  --url '${url}'`;
     for (const [key, value] of Object.entries(headers)) {
@@ -50,7 +50,17 @@ export class Logger {
     if (body) {
       cmd += ` \\\n  --data '${JSON.stringify(body)}'`;
     }
-    this.verbose(`\n${cmd}\n`);
+    this.verbose(`\n${cmd}`);
+  }
+
+  curlResponse(status: number, durationMs: number, errorMessage?: string): void {
+    if (!this.logCurl) return;
+    const duration = `${(durationMs / 1000).toFixed(2)}s`;
+    if (errorMessage) {
+      this.verbose(`  → ${status} FAIL (${duration}) ${errorMessage}\n`);
+    } else {
+      this.verbose(`  → ${status} OK (${duration})\n`);
+    }
   }
 
   writeToFile(filePath: string): void {

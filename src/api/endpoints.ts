@@ -2,6 +2,8 @@ import { ApiClient } from './client';
 import { Cache } from '../cache/cache';
 import {
   Token, Pool, PoolDetails, Position, Chain, BuildTxRequest,
+  ZapApiResponse, PoolsResponse, PositionsResponse,
+  BuildTxResponse, StatusResponse, ProviderInfo,
 } from '../config/types';
 
 export class ApiEndpoints {
@@ -33,15 +35,15 @@ export class ApiEndpoints {
     return data;
   }
 
-  async getStables(chainId?: number, bypass: boolean = false): Promise<any> {
+  async getStables(chainId?: number, bypass: boolean = false): Promise<Record<string, Record<string, Token>>> {
     const key = Cache.buildKey('stables', chainId || 'all');
-    const cached = this.cache.get(key, bypass);
+    const cached = this.cache.get<Record<string, Record<string, Token>>>(key, bypass);
     if (cached) return cached;
 
-    const params: Record<string, any> = {};
+    const params: Record<string, number> = {};
     if (chainId) params.chainId = chainId;
 
-    const data = await this.client.request('core', 'GET', '/token/stables', params);
+    const data = await this.client.request<Record<string, Record<string, Token>>>('core', 'GET', '/token/stables', params);
     this.cache.set(key, data);
     return data;
   }
@@ -58,22 +60,22 @@ export class ApiEndpoints {
 
   // === Zap Endpoints ===
 
-  async getZapProviders(bypass: boolean = false): Promise<any> {
+  async getZapProviders(bypass: boolean = false): Promise<ProviderInfo[] | ZapApiResponse<ProviderInfo[]>> {
     const key = Cache.buildKey('zapProviders');
-    const cached = this.cache.get(key, bypass);
+    const cached = this.cache.get<ProviderInfo[] | ZapApiResponse<ProviderInfo[]>>(key, bypass);
     if (cached) return cached;
 
-    const data = await this.client.request('zap', 'GET', '/config/providers');
+    const data = await this.client.request<ProviderInfo[] | ZapApiResponse<ProviderInfo[]>>('zap', 'GET', '/config/providers');
     this.cache.set(key, data);
     return data;
   }
 
-  async getZapChains(bypass: boolean = false): Promise<any> {
+  async getZapChains(bypass: boolean = false): Promise<Chain[]> {
     const key = Cache.buildKey('zapChains');
-    const cached = this.cache.get(key, bypass);
+    const cached = this.cache.get<Chain[]>(key, bypass);
     if (cached) return cached;
 
-    const data = await this.client.request('zap', 'GET', '/config/chains');
+    const data = await this.client.request<Chain[]>('zap', 'GET', '/config/chains');
     this.cache.set(key, data);
     return data;
   }
@@ -82,15 +84,15 @@ export class ApiEndpoints {
     provider: string, chainId: number,
     limit: number = 50, offset: number = 0,
     bypass: boolean = false
-  ): Promise<{ pools: Pool[]; count?: number }> {
+  ): Promise<PoolsResponse> {
     const key = Cache.buildKey('pools', provider, chainId, limit, offset);
-    const cached = this.cache.get<{ pools: Pool[]; count?: number }>(key, bypass);
+    const cached = this.cache.get<PoolsResponse>(key, bypass);
     if (cached) return cached;
 
-    const resp = await this.client.request<{ status: string; data: { pools: Pool[] } }>(
+    const resp = await this.client.request<ZapApiResponse<PoolsResponse>>(
       'zap', 'GET', '/pools', { provider, chainId, limit, offset }
     );
-    const data = resp.data || resp as any;
+    const data = this.unwrapZapResponse<PoolsResponse>(resp);
     this.cache.set(key, data);
     return data;
   }
@@ -103,10 +105,10 @@ export class ApiEndpoints {
     const cached = this.cache.get<PoolDetails>(key, bypass);
     if (cached) return cached;
 
-    const resp = await this.client.request<{ status: string; data: PoolDetails }>(
+    const resp = await this.client.request<ZapApiResponse<PoolDetails>>(
       'zap', 'GET', '/pool/details', { provider, chainId, address }
     );
-    const data = resp.data || resp as any;
+    const data = this.unwrapZapResponse<PoolDetails>(resp);
     this.cache.set(key, data);
     return data;
   }
@@ -114,33 +116,35 @@ export class ApiEndpoints {
   async getPositions(
     provider: string, chainId: number, account: string,
     bypass: boolean = false
-  ): Promise<{ positions: Position[]; count: number }> {
+  ): Promise<PositionsResponse> {
     const key = Cache.buildKey('positions', provider, chainId, account);
-    const cached = this.cache.get<{ positions: Position[]; count: number }>(key, bypass);
+    const cached = this.cache.get<PositionsResponse>(key, bypass);
     if (cached) return cached;
 
-    const resp = await this.client.request<{ status: string; data: { positions: Position[]; count: number } }>(
+    const resp = await this.client.request<ZapApiResponse<PositionsResponse>>(
       'zap', 'GET', '/user/positions', { provider, chainId, account }
     );
-    const data = resp.data || resp as any;
+    const data = this.unwrapZapResponse<PositionsResponse>(resp);
     this.cache.set(key, data);
     return data;
   }
 
-  async buildTx(body: BuildTxRequest): Promise<any> {
-    // Never cached — always fresh
-    return this.client.request('zap', 'POST', '/buildTx', undefined, body);
+  async buildTx(body: BuildTxRequest): Promise<BuildTxResponse> {
+    return this.client.request<BuildTxResponse>('zap', 'POST', '/buildTx', undefined, body as unknown as Record<string, unknown>);
   }
 
-  async getStatus(txnHash: string, chainId: number): Promise<any> {
-    // Never cached
-    return this.client.request('zap', 'GET', '/status', { txnHash, chainId });
+  async getStatus(txnHash: string, chainId: number): Promise<StatusResponse> {
+    return this.client.request<StatusResponse>('zap', 'GET', '/status', { txnHash, chainId });
   }
 
-  /**
-   * Invalidate user-specific caches (after tx execution)
-   */
   invalidateUserData(): void {
     this.cache.invalidate(['balanceOf', 'positions']);
+  }
+
+  private unwrapZapResponse<T>(resp: ZapApiResponse<T> | T): T {
+    if (resp && typeof resp === 'object' && 'data' in resp && 'status' in resp) {
+      return (resp as ZapApiResponse<T>).data;
+    }
+    return resp as T;
   }
 }

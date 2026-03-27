@@ -1,4 +1,4 @@
-import { DZapTestConfig, ScenarioResult, ActionContext, ActionResult, Scenario } from '../config/types';
+import { DZapTestConfig, ScenarioResult, ActionContext, ActionResult, Scenario, ApiError } from '../config/types';
 import { ApiClient } from '../api/client';
 import { ApiEndpoints } from '../api/endpoints';
 import { Cache } from '../cache/cache';
@@ -76,9 +76,10 @@ export async function runTests(config: DZapTestConfig): Promise<ScenarioResult[]
       if (result.status === 'passed' && result.txHash && config.executeTx) {
         api.invalidateUserData();
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       const durationMs = Date.now() - startTime;
-      logger.error(`[FATAL] ${scenario.scenarioId}: ${err.message}`);
+      const message = err instanceof ApiError ? err.apiMessage : (err as Error).message;
+      logger.error(`[FATAL] ${scenario.scenarioId}: ${message}`);
       results.push({
         scenarioId: scenario.scenarioId,
         chainId: scenario.chainId,
@@ -86,7 +87,7 @@ export async function runTests(config: DZapTestConfig): Promise<ScenarioResult[]
         action: scenario.action,
         status: 'failed',
         durationMs,
-        error: { message: err.message, category: 'API_ERROR' },
+        error: { message, category: 'API_ERROR' },
       });
     }
   }

@@ -1,5 +1,5 @@
 export class Cache {
-  private store = new Map<string, { data: any; timestamp: number }>();
+  private store = new Map<string, { data: unknown; timestamp: number }>();
 
   /**
    * Build a cache key from parts.
@@ -9,13 +9,13 @@ export class Cache {
     return parts.map(String).join(':');
   }
 
-  get<T = any>(key: string, bypass: boolean = false): T | null {
+  get<T = unknown>(key: string, bypass: boolean = false): T | null {
     if (bypass) return null;
     const entry = this.store.get(key);
     return entry ? (entry.data as T) : null;
   }
 
-  set(key: string, data: any): void {
+  set(key: string, data: unknown): void {
     this.store.set(key, { data, timestamp: Date.now() });
   }
 

@@ -1,7 +1,7 @@
 import { getLogger } from './logger';
 
 export async function executeTx(
-  txData: any,
+  txData: Record<string, unknown>,
   chainId: number,
   privateKey: string
 ): Promise<{ txHash: string }> {

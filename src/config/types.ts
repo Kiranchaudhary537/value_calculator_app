@@ -69,7 +69,7 @@ export interface Pool {
     logo: string;
     symbol: string;
   }>;
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
 }
 
 export interface PoolDetails extends Pool {
@@ -165,8 +165,54 @@ export interface BuildTxRequest {
   poolDetails?: {
     lowerTick?: number;
     upperTick?: number;
-    metadata?: Record<string, any>;
+    metadata?: Record<string, unknown>;
   };
+}
+
+// === API Error ===
+
+export class ApiError extends Error {
+  statusCode: number;
+  apiMessage: string;
+
+  constructor(statusCode: number, apiMessage: string) {
+    super(`[${statusCode}] ${apiMessage}`);
+    this.name = 'ApiError';
+    this.statusCode = statusCode;
+    this.apiMessage = apiMessage;
+  }
+}
+
+// === API Response Wrappers ===
+
+export interface ZapApiResponse<T> {
+  status: string;
+  data: T;
+}
+
+export interface PoolsResponse {
+  pools: Pool[];
+  count?: number;
+}
+
+export interface PositionsResponse {
+  positions: Position[];
+  count: number;
+}
+
+export interface BuildTxResponse {
+  status: string;
+  data: Record<string, unknown>;
+}
+
+export interface StatusResponse {
+  status: string;
+  data: Record<string, unknown>;
+}
+
+export interface ProviderInfo {
+  name: string;
+  id?: string;
 }
 
 // === Selectors ===
@@ -178,8 +224,8 @@ export interface SelectorContext {
   isSource: boolean;
   slippage: number;
   provider: string;
-  sourceDetails?: { token?: Token; pool?: Pool; provider?: string };
-  destinationDetails?: { token?: Token; pool?: Pool; provider?: string };
+  sourceDetails?: { token?: Token; pool?: Pool | Position; provider?: string };
+  destinationDetails?: { token?: Token; pool?: Pool | Position; provider?: string };
 }
 
 // === Results ===
@@ -220,7 +266,7 @@ export interface ActionContext {
 
 export interface ActionResult {
   status: ScenarioStatus;
-  buildTxResponse?: any;
+  buildTxResponse?: BuildTxResponse;
   txHash?: string;
   sourceDetails?: { token?: string; amount?: string; pool?: string };
   destinationDetails?: { token?: string; amount?: string; pool?: string };
