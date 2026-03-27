@@ -1,8 +1,9 @@
-import { DZapTestConfig } from './types';
+import { DZapTestConfig, ALL_ACTIONS } from './types';
 
 export const DEFAULT_CONFIG: Omit<DZapTestConfig, 'chainId' | 'providers' | 'account'> = {
   env: 'staging',
   mode: 'minimal',
+  actions: ALL_ACTIONS,
   executeTx: false,
   maxScenarios: 250,
   slippage: 1,

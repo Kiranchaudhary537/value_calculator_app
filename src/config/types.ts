@@ -11,6 +11,7 @@ export interface DZapTestConfig {
   account: string;
   recipient?: string;
   mode: Mode;
+  actions: DzapAction[];
   executeTx: boolean;
   privateKey?: string;
   maxScenarios: number;
@@ -31,6 +32,16 @@ export type DzapAction =
   | 'removeLiquidityFull'
   | 'increaseLiquidity'
   | 'migrateProviderAToB';
+
+export const ALL_ACTIONS: DzapAction[] = [
+  'tokenToPool',
+  'poolToToken',
+  'poolToPool',
+  'removeLiquidityPartial',
+  'removeLiquidityFull',
+  'increaseLiquidity',
+  'migrateProviderAToB',
+];
 
 // === API Data Types ===
 

@@ -4,7 +4,8 @@ dotenv.config();
 import { Command } from 'commander';
 import { input, select, confirm, number } from '@inquirer/prompts';
 import { run } from './index';
-import { DZapTestConfig, Env, Mode, LogLevel } from './config/types';
+import { DZapTestConfig, DzapAction, ALL_ACTIONS, Env, Mode, LogLevel } from './config/types';
+import { checkbox } from '@inquirer/prompts';
 
 async function interactiveMode(): Promise<Partial<DZapTestConfig> & Pick<DZapTestConfig, 'chainId' | 'providers' | 'account'>> {
   const env = await select<Env>({
@@ -30,6 +31,11 @@ async function interactiveMode(): Promise<Partial<DZapTestConfig> & Pick<DZapTes
   const account = await input({
     message: 'Account address:',
     validate: (v) => v.trim().length > 0 || 'Account required',
+  });
+
+  const actions = await checkbox<DzapAction>({
+    message: 'Actions to run (space to toggle, enter to confirm):',
+    choices: ALL_ACTIONS.map(a => ({ name: a, value: a, checked: true })),
   });
 
   const mode = await select<Mode>({
@@ -66,6 +72,7 @@ async function interactiveMode(): Promise<Partial<DZapTestConfig> & Pick<DZapTes
     chainId: parseInt(chainIdStr, 10),
     providers: providersStr.split(',').map(s => s.trim()),
     account: account.trim(),
+    actions: actions.length > 0 ? actions : ALL_ACTIONS,
     mode,
     maxScenarios: maxScenarios || 250,
     slippage: slippage || 1,
@@ -92,6 +99,7 @@ program
   .option('-a, --account <address>', 'Account address')
   .option('-e, --env <env>', 'Environment (staging|production|development)', 'staging')
   .option('-m, --mode <mode>', 'Mode (minimal|full)', 'minimal')
+  .option('--actions <items>', 'Comma-separated actions to run (default: all)', (v) => v.split(',') as DzapAction[])
   .option('-r, --recipient <address>', 'Recipient address (defaults to account)')
   .option('--execute-tx', 'Execute transactions (requires private key)', false)
   .option('--private-key <key>', 'Private key for tx execution')
@@ -118,6 +126,7 @@ program
         account: opts.account,
         recipient: opts.recipient,
         mode: opts.mode as Mode,
+        actions: opts.actions || ALL_ACTIONS,
         executeTx: opts.executeTx,
         privateKey: opts.privateKey,
         maxScenarios: opts.maxScenarios,
