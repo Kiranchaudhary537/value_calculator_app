@@ -1,0 +1,551 @@
+urls:
+staging:
+  core: https://staging.dzap.io/v1
+  zap: https://zaps.dzap.io/v1
+production:
+  core: https://api.dzap.io/v1
+  zap: https://zap.dzap.io/v1
+development:
+  core: http://localhost:8080/v1
+  zap: http://localhost:8081/v1
+
+env: 
+NODE_ENV: staging, production, development
+urls: core,zap,local
+x-api-key=dzap_cfffee2bad0a1c209a433cadee348c55
+EVM_PRIVATE_KEY,SVM_PRIVATE_KEY: optional
+LOG_CURL=default(true)
+//add this it's used to override the api in sdk
+NEXT_PUBLIC_ZAP_API_URL=http://localhost:8081
+NEXT_PUBLIC_BASE_API_URL=http://localhost:8080
+
+IMPORTANT: USE 
+@dzapio/sdk, 
+if api is not available in sdk, use api callBuildTx
+
+endpoint urls 
+Core: 
+1. /token/tokens
+account, chainId is dynamic, source
+curl --location 'https://staging.dzap.io/v1/token/tokens?chainId=42161&account=0x46b24b781f9Ac1344e594A313671e5CDb1459646' \
+--header 'accept: application/json, text/plain, */*' \
+--header 'accept-language: en-US,en;q=0.8' \
+--header 'origin: https://test.dzap.io' \
+--header 'referer: https://test.dzap.io/'
+
+2. /token/balance-of
+method: GET
+
+3. https://staging.dzap.io/v1/token/stables -> for all chain 
+  response :"1": {
+    "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48": {
+      "contract": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "chainId": 1,
+      "name": "USD Coin",
+      "symbol": "USDC",
+      "decimals": 6,
+      "logo": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/logo.png",
+      "balance": "0",
+      "coinKey": "usd-coin",
+      "price": null,
+      "verified": true,
+      "balanceSlot": 9,
+      "allowanceSlot": 10,
+      "permit": {
+        "eip2612": {
+          "supported": true
+        },
+        "permit2": {
+          "supported": true
+        }
+      },
+      "identifier": "usdc"
+    },
+  }
+4. /chains 
+curl 'https://staging.dzap.io/v1/chains' 
+  -H 'x-api-key: dzap_cfffee2bad0a1c209a433cadee348c55'
+
+      {
+        "coinKey": "eth",
+        "chainId": 42161,
+        "chainType": "evm",
+        "name": "Arbitrum",
+        "coin": "ETH",
+        "mainnet": true,
+        "dcaContract": "0x603B31bBE692aDCD522E280019F72b7919d6167c",
+        "swapBridgeContract": "0xF708e11A7C94abdE8f6217B13e6fE39C8b9cC0a6",
+        "logo": "https://raw.githubusercontent.com/lifinance/types/main/src/assets/icons/chains/arbitrum.svg",
+        "tokenlistUrl": "",
+        "multicallAddress": "0xcA11bde05977b3631167028862bE2a173976CA11",
+        "blockExplorerUrl": "https://arbiscan.io",
+        "pricingAvailable": true,
+        "balanceAvailable": true,
+        "rpcProviders": [
+            {
+                "url": "https://rpc.ankr.com/arbitrum",
+                "keyRequired": true,
+                "keyType": "ANKR_KEY"
+            },
+            {
+                "url": "https://api.zan.top/node/v1/arb/one",
+                "keyRequired": true,
+                "keyType": "ZAN_KEY"
+            },
+            {
+                "url": "https://arb-mainnet.g.alchemy.com/v2",
+                "keyRequired": true,
+                "keyType": "ALCHEMY_KEY"
+            },
+            {
+                "url": "https://lb.drpc.org/arbitrum",
+                "keyRequired": true,
+                "keyType": "DRPC_KEY"
+            },
+            {
+                "url": "https://arb1.arbitrum.io/rpc",
+                "keyRequired": false
+            },
+            {
+                "url": "https://arbitrum-one-rpc.publicnode.com",
+                "keyRequired": false
+            },
+            {
+                "url": "https://arbitrum.drpc.org",
+                "keyRequired": false
+            }
+        ],
+        "nativeToken": {
+            "contract": "0x0000000000000000000000000000000000000000",
+            "chainId": 42161,
+            "symbol": "ETH",
+            "decimals": 18,
+            "name": "ETH",
+            "coinKey": "ethereum",
+            "logo": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png",
+            "balance": "",
+            "price": null,
+            "isErc20": false
+        },
+        "contracts": {
+            "router": "0xF708e11A7C94abdE8f6217B13e6fE39C8b9cC0a6",
+            "dca": "0x603B31bBE692aDCD522E280019F72b7919d6167c",
+            "zap": "0x2C02ff63318C7aE1c8bE6825495b365DA6335cA8"
+        },
+        "version": "v2",
+        "isEnabled": true,
+        "supportedAs": {
+            "source": true,
+            "destination": true
+        },
+        "coingecko": {
+            "chainKey": "arbitrum-one",
+            "nativeTokenKey": "ethereum"
+        },
+        "disableMultiTxn": false,
+        "tokens": {
+            "native": {
+                "symbol": "ETH",
+                "address": "0x0000000000000000000000000000000000000000",
+                "decimals": 18
+            },
+            "wnative": {
+                "symbol": "WETH",
+                "address": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+                "decimals": 18
+            },
+            "stables": {
+                "usdc": {
+                    "symbol": "USDC",
+                    "address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+                    "decimals": 6
+                },
+                "usdt0": {
+                    "symbol": "USD₮0",
+                    "address": "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9",
+                    "decimals": 6
+                }
+            }
+        }
+    },
+
+5. 
+4. https://staging.dzap.io/v1/token/stables?chainId=1 -> for specific chain reponse: same as above
+
+Zap:
+1. /providers
+https://docs.dzap.io/api-reference/config/supported-providers
+curl --request GET \
+  --url https://zap.dzap.io/v1/config/providers
+2. /chains
+https://docs.dzap.io/api-reference/config/supported-chains
+curl --request GET \
+  --url https://zap.dzap.io/v1/config/chains
+3. /pools
+https://docs.dzap.io/api-reference/pool/get-all-pools
+curl 'https://zaps.dzap.io/v1/pools?provider=raydium&chainId=7565164&limit=50&offset=0' \
+  -H 'accept: application/json, text/plain, */*' \
+  -H 'user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36'
+{
+  "status": "success",
+  "data": {
+    "pools": [
+      {
+        "address": "AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM",
+        "chainId": 7565164,
+        "name": "USDS/USDC 0.0001 v3",
+        "symbol": "USDS/USDC",
+        "decimals": 18,
+        "provider": "raydium",
+        "apr": 0,
+        "tvl": "43605843.69",
+        "underlyingAssets": [
+          {
+            "address": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+            "chainId": 7565164,
+            "decimals": 6,
+            "logo": "https://img-v1.raydium.io/icon/USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA.png",
+            "symbol": "USDS"
+          },
+          {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "chainId": 7565164,
+            "decimals": 6,
+            "logo": "https://img-v1.raydium.io/icon/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v.png",
+            "symbol": "USDC"
+          }
+        ],
+        "metadata": {
+          "type": "v3",
+          "programId": "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK",
+          "poolId": "AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM",
+          "ammConfig": "9iFER3bpjf1PTTCQCfTRu17EJgvsxo9pVyA9QWwEuX4x",
+          "lookupTableAccount": "Eb3rVAx9seQ2yLx7sJeB95fsHb3AJnWuHFWVMj2Dt6PD"
+        }
+      },
+
+4. /pool-details
+https://docs.dzap.io/api-reference/pool/get-pool-details
+curl 'https://zaps.dzap.io/v1/pool/details?chainId=7565164&provider=raydium&address=AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM' \
+  -H 'accept: application/json, text/plain, */*' \
+  {
+  "status": "success",
+  "data": {
+    "chainId": 7565164,
+    "address": "AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM",
+    "name": "USDS/USDC 0.0001 v3",
+    "symbol": "USDS/USDC",
+    "decimals": 18,
+    "floorLevel": 1,
+    "logo": "https://raydium.io/favicon.ico",
+    "platformId": "raydium",
+    "underlyingTokens": [
+      {
+        "chainId": 7565164,
+        "address": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+        "name": "USDS",
+        "symbol": "USDS",
+        "decimals": 6,
+        "floorLevel": 0,
+        "logo": "https://img-v1.raydium.io/icon/USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA.png"
+      },
+      {
+        "chainId": 7565164,
+        "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USD Coin",
+        "symbol": "USDC",
+        "decimals": 6,
+        "floorLevel": 0,
+        "logo": "https://img-v1.raydium.io/icon/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v.png"
+      }
+    ],
+    "apr": 0,
+    "apy": 0,
+    "tvl": "43605843.69",
+    "metadata": {
+      "type": "v3",
+      "programId": "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK",
+      "poolId": "AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM",
+      "ammConfig": "9iFER3bpjf1PTTCQCfTRu17EJgvsxo9pVyA9QWwEuX4x",
+      "lookupTableAccount": "Eb3rVAx9seQ2yLx7sJeB95fsHb3AJnWuHFWVMj2Dt6PD"
+    },
+    "slot0": {
+      "sqrtPriceX96": "18446601205927140085",
+      "tick": -1,
+      "tickSpacing": 1,
+      "sqrtPriceBase": 64,
+      "minTick": -443636,
+      "maxTick": 443636
+    }
+  }
+}
+5. /positions
+https://docs.dzap.io/api-reference/user/retrieve-user-positions
+curl 'https://zaps.dzap.io/v1/user/positions?provider=jupiterlend&chainId=7565164&account=8AsEhwyveydfzqnuUTjoCYjpxydpKPUXLqgyKdTPWV8v' 
+
+{
+  "status": "success",
+  "data": {
+    "positions": [
+      {
+        "underlyingAssets": [
+          {
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "logo": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/logo.png",
+            "decimals": 6,
+            "symbol": "USDC",
+            "price": "0.9997251794",
+            "chainId": 7565164,
+            "amount": "40142",
+            "amountUSD": "0.040131"
+          }
+        ],
+        "address": "9BEcn9aPEmhSPbPQeFGjidRiEKki46fVQDyPpSQXPA2D",
+        "decimals": 6,
+        "apr": 3.26,
+        "name": "jupiter lend USDC",
+        "chainId": 7565164,
+        "provider": "jupiterlend",
+        "amount": "38691",
+        "amountUSD": "0.040131"
+      }
+    ],
+    "count": 1
+  }
+}
+
+6. /buildTx
+https://docs.dzap.io/api-reference/build-txn/build-a-zap-transaction
+curl 'https://zaps.dzap.io/v1/buildTx' \
+  --data-raw '{"srcToken":"9BEcn9aPEmhSPbPQeFGjidRiEKki46fVQDyPpSQXPA2D","destToken":"AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM","slippage":1,"account":"8AsEhwyveydfzqnuUTjoCYjpxydpKPUXLqgyKdTPWV8v","amount":"38691","recipient":"8AsEhwyveydfzqnuUTjoCYjpxydpKPUXLqgyKdTPWV8v","srcChainId":7565164,"destChainId":7565164,"refundee":"8AsEhwyveydfzqnuUTjoCYjpxydpKPUXLqgyKdTPWV8v","publicKey":"","estimateGas":true,"poolDetails":{"lowerTick":-1001,"upperTick":999,"metadata":{"type":"v3","programId":"CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK","poolId":"AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM","ammConfig":"9iFER3bpjf1PTTCQCfTRu17EJgvsxo9pVyA9QWwEuX4x","lookupTableAccount":"Eb3rVAx9seQ2yLx7sJeB95fsHb3AJnWuHFWVMj2Dt6PD"}}}'
+7. /status
+https://docs.dzap.io/api-reference/status/fetch-status-for-zap-transaction
+
+
+
+<IMPORTANT> architecture:
+ concept: simple, abstracted, modular, config based 
+ so simplicity > modular > abstracted > config based 
+
+file structure:
+src/
+src/common
+src/common/api (use sdk. if enpoint exist in sdk then use that else api fallback: note: simple axios wrapper for api calling)
+src/common/utils (utils for the api and other things)
+src/common/config (config for the api and other things)
+src/common/cache (cache api reponse like tokens, pools, positions, etc) on based on chainId and provider(request). <IMPORTANT>: add flag which bypass cache and force to fetch from api,  use if for verification after action is executed, status is successful.
+src/zap/* (this handle zapping cases)
+
+
+how to use: 
+mode: minimal, full (every action is covered)
+      full, every action is covered, every pool is covered
+chainId: the chain id you want to test
+providers: the providers you want to test
+account: the account you want to test (use default account if not provided)
+executeTx: true or false (default: false) (if true, then it will execute the transaction, private key is required)
+maxScenarios: the max number of scenarios you want to run (default: 250)    
+
+run dev:  index.ts  ->(passed config -> internal function
+run cli:  cli.ts (interactive mode + command line arguments) -> internal function(parsing args )
+
+ZAP:
+
+ type ActionCategory =
+  | 'sameProvider'
+  | 'samePool'
+  | 'crossProvider'
+  | 'crossChain';
+
+ type DzapAction =
+  // Same provider operations
+  | 'tokenToPool'
+  | 'poolToToken'
+  | 'poolToPool'
+  // Same pool operations
+  | 'removeLiquidityPartial'
+  | 'removeLiquidityFull'
+  | 'increaseLiquidity'
+  // Provider migration (same chain)
+  | 'migrateProviderAToB'
+
+RESPONSE: (add more details if needed to know what went wrong and what went right)
+sucessed: 
+    scenarioId: string;
+    chainId: number;
+    provider: string;
+    action: DzapAction;
+    durationMs: number;
+
+failed: 
+    scenarioId: string;
+    chainId: number;
+    sourceDetails:{
+        token,
+        amount,
+        pool,
+        ....
+    },
+    destinationDetails:{
+        token,
+        amount,
+        pool,
+        ....
+    },
+    provider: string;
+    action: DzapAction;
+    failureReason: string;
+    failureCategory: string;
+    durationMs: number;
+Also create report 
+report.txt:
+Suite {suiteId} finished: {passed}/{total} passed, {failed} failed (add more details if needed to know what went wrong and what went right)
+Report: {reportPath}
+{reportJson}
+
+How it will work: 
+
+IMPORTANT: 
+ if token is select on source than account must have balance of that token
+ if pool is select on source than account must have position in that pool
+ to select token and pool use: getSuitableTokenForAction  , getSuitablePoolForAction functions
+
+1. token -> pool (CREATE position on source chain)
+   select random token from list
+   if minimal: select random pool
+   full: all pools are covered
+
+2. pool -> token (close position on source chain)
+   on destination: select random token from list
+   if minimal: select random pool for source  
+   full: all pools are covered  as source (every pools -> random token)
+
+3. pool -> pool (close position on source chain and create position on destination chain,migration)
+   if minimal: on source and destination select random pool
+   full: all source and destination pools are covered 
+     1. all source pools -> random destination pool
+     2. random source pool -> all destination pools
+
+4. remove liquidity partial 
+   select random token for destination
+   if minimal: select random pool 
+   full: all tokens are covered
+
+5. remove liquidity full (don't close position on source chain)
+   select random token for destination
+   if minimal: select random pool 
+   full: all tokens are covered
+
+6. increase liquidity (create position on source chain)
+   select random token for source
+   if minimal: select random pool 
+   full: all tokens are covered
+8. migrate provider a to b
+   select random provider from list (create function which return provider) getSuitableProviderForAction 
+   if minimal: select random pool
+   full: all pools are covered
+
+on completion of each action:
+ 1. check if build response is successful or not 
+ 1. if build response and tx is exeucted then action is reflected or not 
+    ex. token -> pool (token's balance is reduced and pool's liquidity is increased, position is created on source chain)
+    ex. pool -> token (token's balance is increased and pool's liquidity is decreased, position is closed on source chain)
+    ex. pool -> pool (position is closed on source chain and created on destination chain, migration)
+    ex. remove liquidity partial (token's balance is reduced and pool's liquidity is decreased, position is closed on source chain)
+    ex. remove liquidity full (token's balance is reduced and pool's liquidity is decreased, position is closed on source chain)
+    ex. increase liquidity (token's balance is increased and pool's liquidity is increased, position is created on source chain)
+    ex. migrate provider a to b (position is closed on source chain and created on destination chain, migration)
+
+getSuitableProviderForAction(chainId, action, sourceDetails, destinationDetails, isSource: boolean): {
+   //use /providers api to get the providers for the chain
+   //select random provider from list
+   //return the provider
+}
+
+getSuitableTokenForAction(chainId, action, sourceDetails, destinationDetails, isSource: boolean): {
+   IF isSource: true:
+   //use balance-of api to get the balance of the token for account 
+   //select random token from list which has balance greater than 0
+   else: /token/tokens -> use below logic to select token
+
+   //token preffered:
+    1. stable (usdc,usdt0, usdt, dai, usdc.e, usdt.e, dai.e, etc)
+    2. native / wrapped tokens (/token/tokens) 's first is native then wrapped tokens (use sdk to confirm that)
+    3. random token (select any 5 tokens which are not native/wrapped tokens) -> return any of those
+}
+
+
+getSuitablePoolForAction(chainId, action, sourceDetails, destinationDetails, isSource: boolean): {
+     IF isSource: true:
+        //use /positions api to get the positions of the account 
+        return any of the positions
+
+    else: /pools -> use below logic to select pool
+
+   //pool preffered:
+    1. stable pools (usdc,usdt0, usdt, dai, usdc.e, usdt.e, dai.e, etc)
+    2. native / wrapped pools (/pools) 's first is native then wrapped pools (use sdk to confirm that)
+    3. random pool (select any 5 pools which are not native/wrapped pools) -> return any of one
+}
+
+
+
+Engine:(test cases builder and runner) (which is just example namming, write simple thing which handle this test suite)
+
+src and destination details builder: which help to build source and destination details for api request 
+1. slippage 
+1. if token then amount(full, x%)
+2. if pools 
+2.1   v2 then destToken is poolId and metadata
+2.2   v3 then destToken is poolId and metadata and tickLower and tickUpper (so add v3Utils to calcuate ticks and price and other things)
+
+
+how to we handle actions 
+1. token -> pool 
+   1.1 /token/tokens -> get the tokens
+   1.2 /token/balance-of -> get the balance of the token
+   1.3 /pools -> get the pools
+   1.4 /pool/details -> get the details of the pool
+   1.5 /buildTx -> build the tx
+   1.6 /status -> get the status of the tx (it's only when executeTx is true)
+   1.7 /executeTx -> execute the tx (it's only when executeTx is true)
+2. pool -> token
+   2.1 /positions -> get the positions
+   2.2 /token/tokens -> get the tokens
+   2.3 /buildTx -> build the tx
+   2.4 /status -> get the status of the tx (it's only when executeTx is true)
+   2.5 /executeTx -> execute the tx (it's only when executeTx is true)
+3. pool -> pool (migration)
+   3.1 /positions -> get the positions
+   3.2 /pools -> get the pools
+   3.3 /pool/details -> get the details of the pool
+   3.3 /buildTx -> build the tx
+   3.4 /status -> get the status of the tx (it's only when executeTx is true)
+   3.5 /executeTx -> execute the tx (it's only when executeTx is true)
+4. remove liquidity partial
+    4.1 /token/tokens -> get the tokens
+    4.2 /pools -> get the pools
+    4.3 /pool/details -> get the details of the pool
+    4.4 /buildTx -> build the tx
+    4.3 /status -> get the status of the tx (it's only when executeTx is true)
+    4.4 /executeTx -> execute the tx (it's only when executeTx is true)
+5. remove liquidity full
+    5.1 /token/tokens -> get the tokens
+    5.2 /positions -> get the positions
+    5.3 /buildTx -> build the tx
+    5.4 /status -> get the status of the tx (it's only when executeTx is true)
+    5.5 /executeTx -> execute the tx (it's only when executeTx is true)
+6. increase liquidity
+    6.1 /token/tokens -> get the tokens
+    6.2 /pools -> get the pools
+    6.3 /pool/details -> get the details of the pool
+    6.4 /buildTx -> build the tx
+    6.5 /status -> get the status of the tx (it's only when executeTx is true)
+    6.6 /executeTx -> execute the tx (it's only when executeTx is true)
+8. migrate provider a to b
+    8.1 /positions -> get the positions of provider a
+    8.2 /pools -> get the pools of provider b
+    8.3 /pool/details -> get the details of the pool of provider b
+    8.4 /buildTx -> build the tx using above details
+    8.5 /status -> get the status of the tx (it's only when executeTx is true)
+    8.6 /executeTx -> execute the tx (it's only when executeTx is true) 

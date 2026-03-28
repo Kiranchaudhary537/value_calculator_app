@@ -13,11 +13,11 @@ interface ApiErrorResponse {
 export class ApiClient {
   private coreClient: AxiosInstance;
   private zapClient: AxiosInstance;
-  private apiKey: string;
+  private apiKey: string | undefined;
 
-  constructor(env: Env, apiKey: string, timeout: number, logCurl: boolean) {
+  constructor(env: Env, apiKey: string | undefined, timeout: number, logCurl: boolean) {
     const urls = getUrls(env);
-    this.apiKey = apiKey;
+    this.apiKey = apiKey || undefined;
 
     this.coreClient = axios.create({
       baseURL: urls.core,
@@ -56,7 +56,7 @@ export class ApiClient {
     const headers: Record<string, string> = {
       'accept': 'application/json, text/plain, */*',
     };
-    if (service === 'core') headers['x-api-key'] = this.apiKey;
+    if (service === 'core' && this.apiKey) headers['x-api-key'] = this.apiKey;
     if (body) headers['Content-Type'] = 'application/json';
     logger.curl(method, fullUrl, headers, body);
 

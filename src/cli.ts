@@ -99,7 +99,16 @@ program
   .option('-a, --account <address>', 'Account address')
   .option('-e, --env <env>', 'Environment (staging|production|development)', 'staging')
   .option('-m, --mode <mode>', 'Mode (minimal|full)', 'minimal')
-  .option('--actions <items>', 'Comma-separated actions to run (default: all)', (v) => v.split(',') as DzapAction[])
+  .option('--actions <items>', 'Comma-separated actions to run (default: all)', (v: string) => {
+    const actions = v.split(',').map(s => s.trim()).filter(Boolean);
+    const invalid = actions.filter(a => !(ALL_ACTIONS as readonly string[]).includes(a));
+    if (invalid.length > 0) {
+      console.error(`\nInvalid action(s): ${invalid.join(', ')}`);
+      console.error(`Valid actions: ${ALL_ACTIONS.join(', ')}\n`);
+      process.exit(1);
+    }
+    return actions as DzapAction[];
+  })
   .option('-r, --recipient <address>', 'Recipient address (defaults to account)')
   .option('--execute-tx', 'Execute transactions (requires private key)', false)
   .option('--private-key <key>', 'Private key for tx execution')
@@ -149,4 +158,7 @@ program
     await run(config);
   });
 
-program.parse();
+program.parseAsync().catch((err) => {
+  console.error('Error:', err.message || err);
+  process.exit(1);
+});

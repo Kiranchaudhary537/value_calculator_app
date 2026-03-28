@@ -17,6 +17,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@dzapio/sdk": "^2.0.26",
     "@inquirer/prompts": "^8.3.2",
     "axios": "^1.14.0",
     "commander": "^14.0.3",

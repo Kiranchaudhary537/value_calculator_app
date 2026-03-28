@@ -1,8 +1,8 @@
 // === Config ===
 
-export type Env = 'staging' | 'production' | 'development';
-export type Mode = 'minimal' | 'full';
-export type LogLevel = 'silent' | 'summary' | 'verbose';
+export type Env = "staging" | "production" | "development";
+export type Mode = "minimal" | "full";
+export type LogLevel = "silent" | "summary" | "verbose";
 
 export interface DZapTestConfig {
   env: Env;
@@ -25,22 +25,22 @@ export interface DZapTestConfig {
 // === Actions ===
 
 export type DzapAction =
-  | 'tokenToPool'
-  | 'poolToToken'
-  | 'poolToPool'
-  | 'removeLiquidityPartial'
-  | 'removeLiquidityFull'
-  | 'increaseLiquidity'
-  | 'migrateProviderAToB';
+  | "tokenToPool"
+  | "poolToToken"
+  | "poolToPool"
+  | "removeLiquidityPartial"
+  | "removeLiquidityFull"
+  | "increaseLiquidity"
+  | "migrateProviderAToB";
 
 export const ALL_ACTIONS: DzapAction[] = [
-  'tokenToPool',
-  'poolToToken',
-  'poolToPool',
-  'removeLiquidityPartial',
-  'removeLiquidityFull',
-  'increaseLiquidity',
-  'migrateProviderAToB',
+  "tokenToPool",
+  "poolToToken",
+  "poolToPool",
+  "removeLiquidityPartial",
+  "removeLiquidityFull",
+  "increaseLiquidity",
+  "migrateProviderAToB",
 ];
 
 // === API Data Types ===
@@ -116,6 +116,10 @@ export interface Position {
   provider: string;
   amount: string;
   amountUSD: string;
+  nftDetails?: {
+    id: string;
+    manager: string;
+  };
   underlyingAssets: Array<{
     address: string;
     logo: string;
@@ -153,7 +157,10 @@ export interface Chain {
   tokens: {
     native: { symbol: string; address: string; decimals: number };
     wnative: { symbol: string; address: string; decimals: number };
-    stables: Record<string, { symbol: string; address: string; decimals: number }>;
+    stables: Record<
+      string,
+      { symbol: string; address: string; decimals: number }
+    >;
   };
 }
 
@@ -188,7 +195,7 @@ export class ApiError extends Error {
 
   constructor(statusCode: number, apiMessage: string) {
     super(`[${statusCode}] ${apiMessage}`);
-    this.name = 'ApiError';
+    this.name = "ApiError";
     this.statusCode = statusCode;
     this.apiMessage = apiMessage;
   }
@@ -236,13 +243,22 @@ export interface SelectorContext {
   slippage: number;
   provider: string;
   sourceDetails?: { token?: Token; pool?: Pool | Position; provider?: string };
-  destinationDetails?: { token?: Token; pool?: Pool | Position; provider?: string };
+  destinationDetails?: {
+    token?: Token;
+    pool?: Pool | Position;
+    provider?: string;
+  };
 }
 
 // === Results ===
 
-export type ErrorCategory = 'API_ERROR' | 'BUILD_FAILED' | 'TX_FAILED' | 'VERIFICATION_FAILED' | 'SKIPPED';
-export type ScenarioStatus = 'passed' | 'failed' | 'skipped';
+export type ErrorCategory =
+  | "API_ERROR"
+  | "BUILD_FAILED"
+  | "TX_FAILED"
+  | "VERIFICATION_FAILED"
+  | "SKIPPED";
+export type ScenarioStatus = "passed" | "failed" | "skipped";
 
 export interface ScenarioResult {
   scenarioId: string;
